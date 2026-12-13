@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Velonce — Ruang Kerja & Operasional Usaha</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            background: transparent;
+            bottom: 0;
+            color: transparent;
+            cursor: pointer;
+            height: auto;
+            left: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: auto;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+
+    <!-- Notifikasi Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2.5">
+            <span id="toast-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="toast-msg">Tersimpan</span>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="p-2 rounded-xl hover:bg-slate-100 text-slate-700 transition focus:outline-none">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-extrabold text-base tracking-tighter">
+                        V.
+                    </div>
+                    <span class="font-bold text-lg tracking-tight text-slate-900">Velonce</span>
+                    <span class="hidden sm:inline-block text-xs font-medium text-slate-400 border-l border-slate-200 pl-2.5 ml-1">
+                        Pusat Kendali Operasional UMKM
+                    </span>
+                </div>
+            </div>
+            <div id="auth-section" class="flex items-center gap-3"></div>
+        </div>
+    </nav>
+
+    <!-- Sidebar Menu Samping -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/30 z-40 hidden transition-opacity"></div>
+    <aside id="sidebar" class="fixed inset-y-0 left-0 w-72 bg-white border-r border-slate-200 z-50 transform -translate-x-full transition-transform duration-300 flex flex-col justify-between p-6">
+        <div>
+            <div class="flex items-center justify-between mb-8 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center font-extrabold text-sm">V.</div>
+                    <span class="font-bold text-base text-slate-900">Menu Utama</span>
+                </div>
+                <button onclick="toggleSidebar()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="space-y-1.5">
+                <button onclick="switchTab('BERANDA'); toggleSidebar();" id="side-beranda" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition bg-slate-900 text-white flex items-center gap-3">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    Dashboard Beranda
+                </button>
+                <button onclick="switchTab('PESANAN'); toggleSidebar();" id="side-pesanan" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100 flex items-center gap-3">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                    Pesanan & Tugas Tim
+                </button>
+                <button onclick="switchTab('PELANGGAN'); toggleSidebar();" id="side-pelanggan" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100 flex items-center gap-3">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    Pelanggan Tetap
+                </button>
+                <button onclick="switchTab('RENCANA'); toggleSidebar();" id="side-rencana" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100 flex items-center gap-3">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                    Rencana Usaha
+                </button>
+            </div>
+        </div>
+        <div class="pt-4 border-t border-slate-100 text-[11px] text-slate-400 text-center">
+            Velonce Workspace &copy; 2026
+        </div>
+    </aside>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+
+        <!-- HALAMAN LOGIN / REGISTER -->
+        <div id="login-view" class="max-w-md mx-auto mt-8 hidden">
+            <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="mb-7">
+                    <h1 id="form-title" class="text-2xl font-extrabold text-slate-900 tracking-tight">Masuk ke ruang kerja</h1>
+                    <p id="form-subtitle" class="text-sm text-slate-500 mt-1">Kelola pesanan, jadwal tim, dan rencana usaha di satu tempat.</p>
+                </div>
+
+                <form id="auth-form" onsubmit="handleAuth(event)" class="space-y-4">
+                    <div id="name-field" class="hidden">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Usaha / Instansi</label>
+                        <input type="text" id="name" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition" placeholder="Misal: Katering Bu Yanti">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email</label>
+                        <input type="email" id="email" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition" placeholder="nama@email.com">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
+                        <div class="relative">
+                            <input type="password" id="password" required class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-3.5 pr-11 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition" placeholder="Minimal 8 karakter">
+                            <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-700">
+                                <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" id="auth-btn" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm transition mt-2">
+                        Masuk
+                    </button>
+                </form>
+
+                <div class="mt-6 pt-5 border-t border-slate-100 text-center">
+                    <p class="text-xs text-slate-500">
+                        <span id="toggle-text">Belum punya akun usaha?</span>
+                        <button onclick="toggleAuthMode()" id="toggle-link" class="text-slate-900 font-bold hover:underline ml-1">Daftar sekarang</button>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- HALAMAN UTAMA SETELAH LOGIN -->
+        <div id="dashboard-view" class="space-y-6 hidden">
+
+            <!-- 1. TAMPILAN DASHBOARD / BERANDA -->
+            <div id="beranda-section" class="space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Catatan Aktif</span>
+                        <p id="stat-aktif" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Terselesaikan</span>
+                        <p id="stat-selesai" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Estimasi Nilai</span>
+                        <p id="stat-budget" class="text-2xl font-extrabold text-slate-900 mt-1">Rp 0</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="max-w-3xl">
+                        <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-100 px-3 py-1 rounded-full mb-3">
+                            Tentang Ruang Kerja Ini
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                            Satu tempat untuk merapikan pesanan, kerja tim, dan ide pengembangan usaha.
+                        </h2>
+                        <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+                            Velonce dirancang khusus untuk membantu pelaku usaha mikro, perajin, maupun pendidik yang selama ini kewalahan karena catatan pesanan tercecer di pesan WhatsApp, buku tulis, atau lembaran terpisah. Semua alur kerja disatukan agar tidak ada pesanan yang terlewat dan ide inovasi bisa benar-benar dijalankan.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-8 pt-6 border-t border-slate-100">
+                        <div class="bg-slate-50/70 p-5 rounded-xl border border-slate-200/80 flex flex-col justify-between">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900">1. Pesanan & Tugas Terkendali</h3>
+                                <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                                    Mencegah jadwal bentrok dan kesalahan produksi dengan mencatat pesanan, status DP, penanggung jawab, hingga referensi file desain final.
+                                </p>
+                            </div>
+                            <button onclick="switchTab('PESANAN')" class="mt-5 text-xs font-bold text-slate-900 hover:underline text-left flex items-center gap-1">
+                                Buka Pesanan & Tugas &rarr;
+                            </button>
+                        </div>
+
+                        <div class="bg-slate-50/70 p-5 rounded-xl border border-slate-200/80 flex flex-col justify-between">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900">2. Arsip Pelanggan Tetap</h3>
+                                <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                                    Menyimpan riwayat pelanggan berulang seperti sekolah, instansi, atau kelompok arisan sehingga memudahkan penawaran rutin di periode berikutnya.
+                                </p>
+                            </div>
+                            <button onclick="switchTab('PELANGGAN')" class="mt-5 text-xs font-bold text-slate-900 hover:underline text-left flex items-center gap-1">
+                                Lihat Pelanggan Tetap &rarr;
+                            </button>
+                        </div>
+
+                        <div class="bg-slate-50/70 p-5 rounded-xl border border-slate-200/80 flex flex-col justify-between">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900">3. Eksekusi Rencana Usaha</h3>
+                                <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                                    Mengubah ide menu baru, alat peraga, atau paket layanan yang tadinya hanya tersimpan di kepala menjadi tahapan uji coba yang terukur.
+                                </p>
+                            </div>
+                            <button onclick="switchTab('RENCANA')" class="mt-5 text-xs font-bold text-slate-900 hover:underline text-left flex items-center gap-1">
+                                Susun Rencana Usaha &rarr;
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. TAMPILAN WORKSPACE -->
+            <div id="workspace-section" class="space-y-6 hidden">
+                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="mb-6 pb-4 border-b border-slate-100 flex items-center justify-between">
+                        <div>
+                            <h2 id="form-heading" class="text-base font-bold text-slate-900">Catat Pesanan & Tugas Tim</h2>
+                            <p id="form-desc" class="text-xs text-slate-500 mt-0.5">Hindari bentrok jadwal dengan mencatat pesanan lengkap beserta penanggung jawabnya.</p>
+                        </div>
+                        <span id="form-badge" class="text-[11px] font-semibold bg-slate-100 text-slate-700 px-3 py-1 rounded-full">Modul Pesanan</span>
+                    </div>
+
+                    <form onsubmit="tambahProyek(event)" class="grid grid-cols-1 md:grid-cols-12 gap-5">
+                        <input type="hidden" id="active-category" value="[PESANAN & TUGAS]">
+
+                        <div class="md:col-span-6">
+                            <label id="label-nama" class="block text-xs font-semibold text-slate-700 mb-2">Nama Pelanggan & Keperluan</label>
+                            <input type="text" id="nama_klien" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-3 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition" placeholder="Contoh: Bu Siti (Pesanan Arisan)">
+                        </div>
+
+                        <div class="md:col-span-6">
+                            <label id="label-budget" class="block text-xs font-semibold text-slate-700 mb-2">Total Nilai Pesanan (Rp)</label>
+                            <input type="number" id="budget" required min="0" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-3 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition" placeholder="300000">
+                        </div>
+
+                        <div class="md:col-span-6">
+                            <label id="label-detail" class="block text-xs font-semibold text-slate-700 mb-2">Detail Menu / Tugas & Penanggung Jawab</label>
+                            <input type="text" id="detail_kerja" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-3 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition" placeholder="Contoh: Lapis Legit | PJ: Ani | DP 50%">
+                        </div>
+
+                        <!-- KOTAK TENGGAT WAKTU DENGAN IKON KALENDER -->
+                        <div class="md:col-span-6">
+                            <label id="label-file" class="block text-xs font-semibold text-slate-700 mb-2">Pilih Tanggal Tenggat (Kalender)</label>
+                            <div class="relative">
+                                <input type="date" id="file_final" required class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-3.5 pr-10 py-3 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition appearance-none cursor-pointer">
+                                <div class="pointer-events-none absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-12 flex justify-end pt-2">
+                            <button type="submit" class="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-white font-semibold px-6 py-3 rounded-xl text-sm transition shadow-sm">
+                                Simpan Catatan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <h3 id="table-title" class="text-base font-bold text-slate-900">Daftar Pesanan & Tugas Aktif</h3>
+                        <input type="text" id="search-input" oninput="renderTable()" placeholder="Cari data..." class="w-full sm:w-64 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:bg-white focus:outline-none focus:border-slate-900">
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] font-bold uppercase tracking-wider">
+                                    <th class="py-3.5 px-5">Subjek / Pelanggan</th>
+                                    <th class="py-3.5 px-5">Rincian, PJ & Pembayaran</th>
+                                    <th class="py-3.5 px-5">Nilai / Modal</th>
+                                    <th class="py-3.5 px-5">Status</th>
+                                    <th class="py-3.5 px-5 text-right">Tindakan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="proyek-list" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        let isRegisterMode = false;
+        let allData = [];
+        let currentTab = 'BERANDA';
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = message;
+            document.getElementById('toast-dot').className = `w-2 h-2 rounded-full ${isError ? 'bg-rose-400' : 'bg-emerald-400'}`;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+
+        function togglePasswordVisibility() {
+            const input = document.getElementById('password');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        async function checkAuth() {
+            const res = await fetch('/api/auth/me');
+            const data = await res.json();
+            if (data.authenticated) {
+                document.getElementById('login-view').classList.add('hidden');
+                document.getElementById('dashboard-view').classList.remove('hidden');
+                document.getElementById('auth-section').innerHTML = `
+                    <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg">${data.user.name}</span>
+                    <button onclick="logout()" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg">Keluar</button>
+                `;
+                switchTab('BERANDA');
+                loadProyek();
+            } else {
+                document.getElementById('login-view').classList.remove('hidden');
+                document.getElementById('dashboard-view').classList.add('hidden');
+                document.getElementById('auth-section').innerHTML = '';
+            }
+        }
+
+        function toggleAuthMode() {
+            isRegisterMode = !isRegisterMode;
+            document.getElementById('form-title').innerText = isRegisterMode ? 'Buat akun ruang kerja' : 'Masuk ke ruang kerja';
+            document.getElementById('auth-btn').innerText = isRegisterMode ? 'Daftar Akun' : 'Masuk';
+            document.getElementById('toggle-text').innerText = isRegisterMode ? 'Sudah punya akun?' : 'Belum punya akun usaha?';
+            document.getElementById('toggle-link').innerText = isRegisterMode ? 'Masuk di sini' : 'Daftar sekarang';
+            document.getElementById('name-field').classList.toggle('hidden', !isRegisterMode);
+        }
+
+        async function handleAuth(e) {
+            e.preventDefault();
+            const endpoint = isRegisterMode ? '/api/auth/register' : '/api/auth/login';
+            const payload = { email: document.getElementById('email').value, password: document.getElementById('password').value };
+            if (isRegisterMode) payload.name = document.getElementById('name').value;
+
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (res.ok) {
+                showToast(isRegisterMode ? 'Akun berhasil dibuat' : 'Berhasil masuk');
+                checkAuth();
+            } else {
+                showToast(data.error || 'Gagal memproses akun', true);
+            }
+        }
+
+        async function logout() {
+            await fetch('/api/auth/logout', {method: 'POST'});
+            showToast('Berhasil keluar');
+            checkAuth();
+        }
+
+        function switchTab(tabKey) {
+            currentTab = tabKey;
+
+            const sideButtons = {
+                'BERANDA': 'side-beranda',
+                'PESANAN': 'side-pesanan',
+                'PELANGGAN': 'side-pelanggan',
+                'RENCANA': 'side-rencana'
+            };
+
+            Object.keys(sideButtons).forEach(k => {
+                const el = document.getElementById(sideButtons[k]);
+                if (k === tabKey) {
+                    el.className = 'w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition bg-slate-900 text-white flex items-center gap-3';
+                } else {
+                    el.className = 'w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100 flex items-center gap-3';
+                }
+            });
+
+            if (tabKey === 'BERANDA') {
+                document.getElementById('beranda-section').classList.remove('hidden');
+                document.getElementById('workspace-section').classList.add('hidden');
+                return;
+            }
+
+            document.getElementById('beranda-section').classList.add('hidden');
+            document.getElementById('workspace-section').classList.remove('hidden');
+
+            const tabs = {
+                'PESANAN': { cat: '[PESANAN & TUGAS]', title: 'Catat Pesanan & Tugas Tim', desc: 'Hindari bentrok jadwal dengan mencatat pesanan lengkap beserta penanggung jawabnya.', badge: 'Modul Pesanan', labelNama: 'Nama Pelanggan & Keperluan', placeholderNama: 'Contoh: Bu Siti (Pesanan Arisan)', labelBudget: 'Total Nilai Pesanan (Rp)', labelDetail: 'Detail Menu / Tugas & Penanggung Jawab', placeholderDetail: 'Contoh: Lapis Legit | PJ: Ani | DP 50%', labelFile: 'Pilih Tanggal Tenggat (Kalender)', tableTitle: 'Daftar Pesanan & Tugas Aktif' },
+                'PELANGGAN': { cat: '[PELANGGAN TETAP]', title: 'Tambah Pelanggan Tetap', desc: 'Simpan data pelanggan berulang untuk penawaran rutin.', badge: 'Modul Pelanggan', labelNama: 'Nama Pelanggan / Instansi', placeholderNama: 'Contoh: SMAN 1 Pontianak', labelBudget: 'Estimasi Nilai Langganan (Rp)', labelDetail: 'Riwayat Pesanan & Jadwal Langganan', placeholderDetail: 'Contoh: Seragam Olahraga Tahunan', labelFile: 'Pilih Tanggal Jadwal Berikutnya', tableTitle: 'Daftar Pelanggan Tetap (Repeat Order)' },
+                'RENCANA': { cat: '[RENCANA USAHA]', title: 'Catat Rencana Pengembangan Usaha', desc: 'Ubah ide menu baru atau inovasi menjadi langkah bertahap.', badge: 'Modul Inovasi', labelNama: 'Nama Ide Inovasi / Menu Baru', placeholderNama: 'Contoh: Kue Lapis Kemasan Kekinian', labelBudget: 'Estimasi Modal Uji Coba (Rp)', labelDetail: 'Rencana Tahapan Uji Coba & Bahan Baku', placeholderDetail: 'Contoh: Hitung HPP, beli kemasan box', labelFile: 'Pilih Target Tanggal Eksekusi', tableTitle: 'Daftar Rencana Pengembangan & Inovasi' }
+            };
+
+            const cfg = tabs[tabKey];
+            document.getElementById('active-category').value = cfg.cat;
+            document.getElementById('form-heading').innerText = cfg.title;
+            document.getElementById('form-desc').innerText = cfg.desc;
+            document.getElementById('form-badge').innerText = cfg.badge;
+
+            document.getElementById('label-nama').innerText = cfg.labelNama;
+            document.getElementById('nama_klien').placeholder = cfg.placeholderNama;
+            document.getElementById('label-budget').innerText = cfg.labelBudget;
+            document.getElementById('label-detail').innerText = cfg.labelDetail;
+            document.getElementById('detail_kerja').placeholder = cfg.placeholderDetail;
+            document.getElementById('label-file').innerText = cfg.labelFile;
+            document.getElementById('table-title').innerText = cfg.tableTitle;
+
+            renderTable();
+        }
+
+        async function loadProyek() {
+            const res = await fetch('/api/orderan');
+            allData = await res.json();
+            
+            let totalBudget = 0, selesaiCount = 0, aktifCount = 0;
+            allData.forEach(item => {
+                totalBudget += Number(item.budget || 0);
+                if (item.status === 'Selesai') selesaiCount++;
+                else aktifCount++;
+            });
+
+            document.getElementById('stat-aktif').innerText = aktifCount;
+            document.getElementById('stat-selesai').innerText = selesaiCount;
+            document.getElementById('stat-budget').innerText = `Rp ${totalBudget.toLocaleString('id-ID')}`;
+            if (currentTab !== 'BERANDA') renderTable();
+        }
+
+        function parseTagAndTitle(rawKlien) {
+            const tags = ['[PESANAN & TUGAS]', '[PELANGGAN TETAP]', '[RENCANA USAHA]'];
+            for (const tag of tags) {
+                if (rawKlien.startsWith(tag)) {
+                    return { tag: tag.replace('[', '').replace(']', ''), title: rawKlien.replace(tag, '').trim() };
+                }
+            }
+            return { tag: 'UMUM', title: rawKlien };
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('proyek-list');
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            tbody.innerHTML = '';
+
+            const mapTag = { 'PESANAN': '[PESANAN & TUGAS]', 'PELANGGAN': '[PELANGGAN TETAP]', 'RENCANA': '[RENCANA USAHA]' };
+            const activeTag = mapTag[currentTab];
+            if (!activeTag) return;
+
+            const filtered = allData.filter(item => item.klien.startsWith(activeTag) && (item.klien.toLowerCase().includes(query) || item.layanan.toLowerCase().includes(query)));
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-12 px-4 text-center text-sm font-semibold text-slate-500">Belum ada data di bagian ini. Silakan catat melalui form di atas.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const parsed = parseTagAndTitle(item.klien);
+                const isDone = item.status === 'Selesai';
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-4 px-5 align-top font-bold text-slate-900">${parsed.title}</td>
+                        <td class="py-4 px-5 align-top text-slate-600 text-xs leading-relaxed max-w-xs">${item.layanan}</td>
+                        <td class="py-4 px-5 align-top font-semibold text-slate-900 whitespace-nowrap">Rp ${Number(item.budget).toLocaleString('id-ID')}</td>
+                        <td class="py-4 px-5 align-top whitespace-nowrap">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${isDone ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+                                <span class="w-1.5 h-1.5 rounded-full ${isDone ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+                                ${item.status}
+                            </span>
+                        </td>
+                        <td class="py-4 px-5 align-top text-right whitespace-nowrap space-x-1.5">
+                            ${!isDone ? `<button onclick="selesaikan(${item.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Selesai</button>` : ''}
+                            <button onclick="hapus(${item.id})" class="text-slate-400 hover:text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg text-xs font-semibold">Hapus</button>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        async function tambahProyek(e) {
+            e.preventDefault();
+            const kategori = document.getElementById('active-category').value;
+            const namaKlien = document.getElementById('nama_klien').value.trim();
+            const detailKerja = document.getElementById('detail_kerja').value.trim();
+            const tgl = document.getElementById('file_final').value;
+            const budgetVal = parseInt(document.getElementById('budget').value) || 0;
+
+            const payload = {
+                klien: `${kategori} ${namaKlien}`.slice(0, 250),
+                layanan: `${detailKerja} — Tenggat: ${tgl}`.slice(0, 250),
+                budget: budgetVal
+            };
+
+            const res = await fetch('/api/orderan', { 
+                method: 'POST', 
+                headers: {'Content-Type': 'application/json'}, 
+                body: JSON.stringify(payload) 
+            });
+            
+            if (res.ok) {
+                document.getElementById('nama_klien').value = '';
+                document.getElementById('detail_kerja').value = '';
+                document.getElementById('file_final').value = '';
+                document.getElementById('budget').value = '';
+                showToast('Catatan berhasil disimpan');
+                loadProyek();
+            } else {
+                const data = await res.json();
+                showToast(data.error || 'Gagal menyimpan', true);
+            }
+        }
+
+        async function selesaikan(id) {
+            const res = await fetch(`/api/orderan/${id}`, {method: 'PUT'});
+            if (res.ok) { showToast('Status ditandai selesai'); loadProyek(); }
+        }
+
+        async function hapus(id) {
+            if (confirm('Hapus catatan ini dari daftar?')) {
+                const res = await fetch(`/api/orderan/${id}`, {method: 'DELETE'});
+                if (res.ok) { showToast('Catatan dihapus'); loadProyek(); }
+            }
+        }
+
+        checkAuth();
+    </script>
+</body>
+</html>
